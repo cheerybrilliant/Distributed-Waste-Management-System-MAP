@@ -1,5 +1,11 @@
-from fastapi import FastAPI, Response
-import mapbox_vector_tile
+from importlib import import_module
+
+from fastapi import FastAPI, HTTPException, Response
+
+try:
+    mapbox_vector_tile = import_module("mapbox_vector_tile")
+except ModuleNotFoundError:
+    mapbox_vector_tile = None
 
 app = FastAPI(
     title="DWMS Map Tiles Service",
@@ -21,6 +27,12 @@ def health():
 
 @app.get("/tiles/{z}/{x}/{y}.mvt")
 def get_mvt_tile(z: int, x: int, y: int):
+    if mapbox_vector_tile is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Map tile encoding dependency is unavailable",
+        )
+
     # Temporary fake data (we will replace this later with real data from PostGIS / Feature 24)
     tile_data = [
         {
