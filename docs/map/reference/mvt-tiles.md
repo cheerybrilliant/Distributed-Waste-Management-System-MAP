@@ -8,66 +8,69 @@
 
 ## Purpose
 
-The Map Tiles service provides Mapbox Vector Tiles (MVT) so that map clients can render waste locations and road conditions efficiently. Instead of sending full GeoJSON for the whole viewport, the client requests only the tiles it needs using standard `z/x/y` coordinates.
+The Map Tiles service provides Mapbox Vector Tiles (MVT) so map clients can render waste locations and road conditions efficiently. Clients request only the tiles they need using standard `z/x/y` coordinates.
 
-## Endpoint
+## Endpoints
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/tiles/{z}/{x}/{y}.mvt` | Returns a binary Mapbox Vector Tile |
-| `GET` | `/health` | Health check |
+| `GET` | `/v1/api/tiles/{z}/{x}/{y}.mvt` | Tenant-authenticated binary Mapbox Vector Tile |
+| `GET` | `/healthz` | Health check |
 | `GET` | `/` | Service information |
 
+The tile endpoint requires a bearer JWT signed with `JWT_SECRET` and containing a non-empty `tenant_id` claim. Tile responses use `Cache-Control: private, max-age=60` and `Vary: Authorization`.
+
 **OpenAPI specification:** [map-tiles.yaml](../../api/map-tiles.yaml)
+
+<swagger-ui src="../../api/map-tiles.yaml"/>
 
 ### Path parameters
 
 | Name | Type | Description |
 |------|------|-------------|
 | `z` | integer | Zoom level (0–22) |
-| `x` | integer | Tile column |
-| `y` | integer | Tile row |
+| `x` | integer | Tile column, from 0 to 2^z - 1 |
+| `y` | integer | Tile row, from 0 to 2^z - 1 |
 
-### Response
+### Responses
 
-- **200** – Binary MVT tile (`application/vnd.mapbox-vector-tile`)
-- **204** – Empty tile (no features in this tile)
+- **200** – Binary MVT (`application/vnd.mapbox-vector-tile`)
 - **400** – Invalid tile coordinates
+- **401** – Missing, invalid, or expired bearer token
+- **403** – Token has no `tenant_id` claim
+- **503** – JWT secret or MVT encoder is unavailable
 
 ## Current implementation status
 
-- FastAPI service skeleton is in place
-- Basic MVT generation using `mapbox-vector-tile` works
-- Placeholder geometry is returned (real data from Feature 24 / PostGIS will be connected later)
-- Dockerfile and requirements are provided
+- FastAPI service skeleton and MVT encoding are in place.
+- The current point is placeholder data; connect tenant-filtered Feature 24 / PostGIS data before serving real records.
+- No tile cache or automated tests are included yet.
 
-## How to run locally
+## Run locally
 
 ```bash
 cd services/map-tiles
 pip install -r requirements.txt
+export JWT_SECRET="replace-with-a-local-secret"
 uvicorn app.main:app --reload --port 8000
+```
 
-testing the endpoints:
-http://127.0.0.1:8000/tiles/10/500/500.mvt
-http://127.0.0.1:8000/docs
+In PowerShell, set `$env:JWT_SECRET = "replace-with-a-local-secret"` before starting Uvicorn. `JWT_ALGORITHM` defaults to `HS256`.
 
-docker run:
+```text
+Health: http://127.0.0.1:8000/healthz
+OpenAPI UI: http://127.0.0.1:8000/docs
+Tile: http://127.0.0.1:8000/v1/api/tiles/10/500/500.mvt
+```
+
+Build the container from the repository root:
+
+```bash
 docker build -t dwms-map-tiles -f services/map-tiles/Dockerfile services/map-tiles
-docker run -p 8000:8000 dwms-map-tiles
+docker run --rm -p 8000:8000 -e JWT_SECRET=replace-with-a-local-secret dwms-map-tiles
+```
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| (none yet) | – | Future: database URL, cache TTL, etc. |
+## Related documents
 
-
-Known LIMITATIONS:
-Currently returns placeholder point data
-No real connection to the viewport service or PostGIS yet
-No caching layer beyond simple HTTP headers
-Unit tests still to be added
-
-Related documents:
-OpenAPI: docs/api/map-tiles.yaml
-Service code: services/map-tiles/
-ADR (to be written): docs/architecture/adr/0003-mvt-tiles.md
+- OpenAPI: [docs/api/map-tiles.yaml](../../api/map-tiles.yaml)
+- Service code: [`services/map-tiles/`](../../../services/map-tiles/)
