@@ -89,7 +89,7 @@ def get_mvt_tile(
                     },
                     "properties": {
                         "id": 1,
-                        "amount": "high",
+                        "fill_pct": 85,
                         "road_condition": "good",
                     },
                 }

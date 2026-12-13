@@ -12,7 +12,7 @@ paths:
   /v1/api/tiles/{z}/{x}/{y}.mvt:
     get:
       summary: Get a tenant-scoped Mapbox Vector Tile
-      description: Returns an MVT for valid z/x/y coordinates. A valid bearer JWT with a tenant_id claim is required.
+      description: Returns an MVT for valid z/x/y coordinates. Waste features carry the numeric fill_pct value for client-side bucketing. A valid bearer JWT with a tenant_id claim is required.
       operationId: getMvtTile
       tags:
         - Tiles

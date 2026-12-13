@@ -16,6 +16,8 @@ Dedicated service that serves **Mapbox Vector Tiles (MVT)** for the Distributed 
 
 The tile endpoint requires an `Authorization: Bearer <JWT>` header. The token must be signed with the configured `JWT_SECRET` and include a non-empty `tenant_id` claim. Responses use `Cache-Control: private` and `Vary: Authorization`.
 
+Waste tile features use the numeric `fill_pct` property so the map client can apply the agreed buckets.
+
 The canonical OpenAPI document lives at [`docs/api/map-tiles.yaml`](../../docs/api/map-tiles.yaml). The technical reference and rendered API are in [`docs/map/`](../../docs/map/).
 
 ## Quick start (local)

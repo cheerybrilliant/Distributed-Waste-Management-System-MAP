@@ -54,10 +54,16 @@ def test_tile_route_requires_tenant_id_claim():
 
 
 def test_authenticated_tile_uses_private_authorization_aware_cache(monkeypatch):
+    encoded_layers = {}
+
+    def encode(layers):
+        encoded_layers["layers"] = layers
+        return b"encoded-tile"
+
     monkeypatch.setattr(
         main,
         "mapbox_vector_tile",
-        SimpleNamespace(encode=lambda _layers: b"encoded-tile"),
+        SimpleNamespace(encode=encode),
     )
     response = client.get(
         "/v1/api/tiles/0/0/0.mvt",
@@ -68,6 +74,9 @@ def test_authenticated_tile_uses_private_authorization_aware_cache(monkeypatch):
     assert response.content == b"encoded-tile"
     assert response.headers["cache-control"] == "private, max-age=60"
     assert response.headers["vary"] == "Authorization"
+    properties = encoded_layers["layers"][0]["features"][0]["properties"]
+    assert properties["fill_pct"] == 85
+    assert "amount" not in properties
 
 
 @pytest.mark.parametrize(

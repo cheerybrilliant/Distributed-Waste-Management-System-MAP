@@ -20,6 +20,8 @@ The Map Tiles service provides Mapbox Vector Tiles (MVT) so map clients can rend
 
 The tile endpoint requires a bearer JWT signed with `JWT_SECRET` and containing a non-empty `tenant_id` claim. Tile responses use `Cache-Control: private, max-age=60` and `Vary: Authorization`.
 
+Waste features expose the numeric `fill_pct` property from Locations. The map client applies the agreed display buckets; the tile service does not replace it with a categorical `amount` value.
+
 **OpenAPI specification:** [map-tiles.yaml](../../api/map-tiles.yaml)
 
 <swagger-ui src="../../api/map-tiles.yaml"/>
