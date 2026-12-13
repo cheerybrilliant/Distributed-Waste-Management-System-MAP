@@ -29,9 +29,6 @@ playwright-report/
 test-results/
 *.log
 
-# --- Docs build output ------------------------------------------------------
-site/
-
 # --- Data & dumps -----------------------------------------------------------
 *.sql.gz
 *.dump
